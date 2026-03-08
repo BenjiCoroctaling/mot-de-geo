@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mot De Géo</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+padding:40px;
+}
+
+#carte{
+background:#1e293b;
+padding:30px;
+border-radius:15px;
+width:420px;
+margin:auto;
+}
+
+#phase{
+font-size:22px;
+margin-bottom:20px;
+color:#fbbf24;
+}
+
+#mot{
+font-size:38px;
+color:#38bdf8;
+margin:20px;
+}
+
+#indice{
+margin-top:10px;
+font-style:italic;
+color:#94a3b8;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+color:#f87171;
+font-size:20px;
+}
+
+button{
+margin-top:20px;
+padding:10px 25px;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#22c55e;
+}
+
+#compteur{
+margin-top:15px;
+font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌍 Mot De Géo</h1>
+
+<div id="carte">
+
+<div id="phase">Tour de l'équipe 1</div>
+
+<h2>Mot à faire deviner</h2>
+
+<div id="mot"></div>
+
+<div id="indice"></div>
+
+<h3>Mots interdits</h3>
+<ul id="interdits"></ul>
+
+<div id="compteur"></div>
+
+<button onclick="motSuivant()">Mot suivant</button>
+
+</div>
+
+<script>
+
+const mots = [
+
+{mot:"Métropolisation",indice:"Concentration des populations et fonctions importantes dans les grandes villes.",interdits:["ville","population","activité","métropole","concentration"]},
+
+{mot:"Urbanisation",indice:"Augmentation de la part de la population vivant en ville.",interdits:["ville","population","citadin","habitant","croissance"]},
+
+{mot:"Exode rural",indice:"Déplacement des habitants des campagnes vers les villes.",interdits:["campagne","ville","migration","rural","départ"]},
+
+{mot:"Métropole",indice:"Grande ville qui concentre population, activités et pouvoirs.",interdits:["grande ville","population","centre","activité","pouvoir"]},
+
+{mot:"Ville mondiale",indice:"Ville ayant une influence importante à l'échelle planétaire.",interdits:["monde","influence","globale","planète","métropole"]},
+
+{mot:"Mégapole",indice:"Ville très peuplée dépassant souvent 10 millions d'habitants.",interdits:["million","habitant","grande","population","ville"]},
+
+{mot:"Mégalopole",indice:"Ensemble de grandes villes reliées entre elles.",interdits:["ville","alignement","population","urbain","territoire"]},
+
+{mot:"CBD",indice:"Quartier central regroupant les bureaux et sièges d'entreprises.",interdits:["affaires","centre","bureau","tour","quartier"]},
+
+{mot:"Technopôle",indice:"Zone regroupant entreprises innovantes et recherche.",interdits:["innovation","recherche","science","technologie","entreprise"]},
+
+{mot:"Flux",indice:"Circulation de personnes, marchandises ou informations.",interdits:["circulation","échange","transport","mouvement","mondialisation"]},
+
+{mot:"Littoralisation",indice:"Concentration des activités et populations près des côtes.",interdits:["côte","mer","population","activité","littoral"]},
+
+{mot:"Port",indice:"Lieu où arrivent et partent les navires commerciaux.",interdits:["bateau","navire","mer","transport","marchandise"]},
+
+{mot:"Porte-conteneurs",indice:"Grand navire transportant des conteneurs.",interdits:["bateau","marchandise","transport","conteneur","port"]},
+
+{mot:"IDE",indice:"Investissement d'une entreprise dans un autre pays.",interdits:["investissement","entreprise","argent","économie","capital"]},
+
+{mot:"Triade",indice:"Trois grands pôles dominants de l'économie mondiale.",interdits:["amérique","europe","asie","puissance","économie"]},
+
+{mot:"Gentrification",indice:"Transformation d'un quartier populaire attirant des populations plus riches.",interdits:["quartier","riche","loyer","rénovation","population"]},
+
+{mot:"Étalement urbain",indice:"Extension de la ville vers les périphéries.",interdits:["ville","extension","périphérie","urbanisation","territoire"]},
+
+{mot:"Fonctions de commandement",indice:"Activités qui dirigent l'économie ou la politique.",interdits:["décision","pouvoir","économie","politique","direction"]},
+
+{mot:"Archipel mégalopolitain mondial",indice:"Réseau de grandes villes connectées dans la mondialisation.",interdits:["ville","réseau","mondialisation","métropole","connexion"]},
+
+{mot:"Désindustrialisation",indice:"Baisse ou disparition des activités industrielles.",interdits:["usine","industrie","fermeture","emploi","production"]},
+
+{mot:"Marketing territorial",indice:"Stratégie pour améliorer l'image d'un territoire.",interdits:["ville","image","promotion","territoire","attractivité"]},
+
+{mot:"Action Cœur de Ville",indice:"Programme visant à revitaliser les centres de villes moyennes.",interdits:["plan","centre","programme","état","ville"]},
+
+{mot:"Division internationale du travail",indice:"Répartition mondiale des productions entre pays.",interdits:["pays","production","économie","mondialisation","travail"]},
+
+{mot:"Façade maritime",indice:"Zone côtière concentrant ports et activités économiques.",interdits:["mer","port","littoral","commerce","côte"]},
+
+{mot:"Hub",indice:"Lieu qui concentre et redistribue les flux.",interdits:["flux","transport","connexion","réseau","échange"]}
+
+];
+
+let equipe = 1;
+let compteur = 0;
+
+function afficherMot(){
+
+if(mots.length===0){
+alert("Plus de mots disponibles !");
+location.reload();
+return;
+}
+
+let index = Math.floor(Math.random()*mots.length);
+let carte = mots[index];
+
+mots.splice(index,1);
+
+document.getElementById("mot").textContent = carte.mot;
+document.getElementById("indice").textContent = "💡 Indice : " + carte.indice;
+
+let liste = document.getElementById("interdits");
+liste.innerHTML="";
+
+carte.interdits.forEach(m=>{
+let li=document.createElement("li");
+li.textContent="❌ "+m;
+liste.appendChild(li);
+});
+
+document.getElementById("compteur").textContent =
+"Mot "+(compteur+1)+" / 5";
+
+}
+
+function motSuivant(){
+
+compteur++;
+
+if(compteur>=5){
+
+if(equipe===1){
+
+alert("Tour de l'équipe 2 !");
+equipe=2;
+compteur=0;
+
+document.getElementById("phase").textContent =
+"Tour de l'équipe 2";
+
+afficherMot();
+
+}else{
+
+alert("Partie terminée !");
+location.reload();
+
+}
+
+}else{
+
+afficherMot();
+
+}
+
+}
+
+afficherMot();
+
+</script>
+
+</body>
+</html>

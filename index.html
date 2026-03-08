@@ -5,38 +5,32 @@
 <title>Mot De Géo</title>
 
 <style>
+
 body{
 font-family:Arial;
-background:#0f172a;
-color:white;
 text-align:center;
-padding:40px;
+background:#eef6ff;
 }
 
 #carte{
-background:#1e293b;
-padding:30px;
-border-radius:15px;
-width:420px;
-margin:auto;
-}
-
-#phase{
-font-size:22px;
-margin-bottom:20px;
-color:#fbbf24;
+background:white;
+padding:20px;
+margin:20px auto;
+width:350px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
 }
 
 #mot{
-font-size:38px;
-color:#38bdf8;
-margin:20px;
+font-size:32px;
+color:#2c3e50;
 }
 
-#indice{
-margin-top:10px;
-font-style:italic;
-color:#94a3b8;
+button{
+padding:10px 20px;
+font-size:18px;
+margin-top:15px;
+cursor:pointer;
 }
 
 ul{
@@ -44,25 +38,6 @@ list-style:none;
 padding:0;
 }
 
-li{
-color:#f87171;
-font-size:20px;
-}
-
-button{
-margin-top:20px;
-padding:10px 25px;
-font-size:18px;
-border:none;
-border-radius:10px;
-cursor:pointer;
-background:#22c55e;
-}
-
-#compteur{
-margin-top:15px;
-font-size:18px;
-}
 </style>
 </head>
 
@@ -70,101 +45,91 @@ font-size:18px;
 
 <h1>🌍 Mot De Géo</h1>
 
+<h2 id="phase">Équipe 1</h2>
+
 <div id="carte">
 
-<div id="phase">Tour de l'équipe 1</div>
+<h3 id="mot">Clique pour commencer</h3>
 
-<h2>Mot à faire deviner</h2>
+<p id="indice"></p>
 
-<div id="mot"></div>
+<h4>Mots interdits</h4>
 
-<div id="indice"></div>
-
-<h3>Mots interdits</h3>
 <ul id="interdits"></ul>
-
-<div id="compteur"></div>
-
-<button onclick="motSuivant()">Mot suivant</button>
 
 </div>
 
+<p id="compteur"></p>
+
+<button onclick="suivant()">Mot suivant</button>
+
 <script>
 
-const mots = [
+const mots=[
 
-{mot:"Métropolisation",indice:"Concentration des populations et fonctions importantes dans les grandes villes.",interdits:["ville","population","activité","métropole","concentration"]},
+{mot:"Ville",indice:"Endroit où vivent beaucoup d’habitants avec beaucoup de bâtiments.",interdits:["habitant","bâtiment","population"]},
 
-{mot:"Urbanisation",indice:"Augmentation de la part de la population vivant en ville.",interdits:["ville","population","citadin","habitant","croissance"]},
+{mot:"Métropole",indice:"Très grande ville importante dans un pays.",interdits:["ville","grande","capitale"]},
 
-{mot:"Exode rural",indice:"Déplacement des habitants des campagnes vers les villes.",interdits:["campagne","ville","migration","rural","départ"]},
+{mot:"Urbanisation",indice:"Quand de plus en plus de gens vivent en ville.",interdits:["ville","habiter","population"]},
 
-{mot:"Métropole",indice:"Grande ville qui concentre population, activités et pouvoirs.",interdits:["grande ville","population","centre","activité","pouvoir"]},
+{mot:"Port",indice:"Lieu où les bateaux viennent charger ou décharger.",interdits:["bateau","mer","navire"]},
 
-{mot:"Ville mondiale",indice:"Ville ayant une influence importante à l'échelle planétaire.",interdits:["monde","influence","globale","planète","métropole"]},
+{mot:"Tourisme",indice:"Quand des personnes voyagent pour découvrir un endroit.",interdits:["vacances","voyage","visiter"]},
 
-{mot:"Mégapole",indice:"Ville très peuplée dépassant souvent 10 millions d'habitants.",interdits:["million","habitant","grande","population","ville"]},
+{mot:"Migration",indice:"Quand des personnes vont vivre dans un autre endroit.",interdits:["déplacement","partir","population"]},
 
-{mot:"Mégalopole",indice:"Ensemble de grandes villes reliées entre elles.",interdits:["ville","alignement","population","urbain","territoire"]},
+{mot:"Campagne",indice:"Espace avec des champs et peu d’habitants.",interdits:["agriculture","champ","village"]},
 
-{mot:"CBD",indice:"Quartier central regroupant les bureaux et sièges d'entreprises.",interdits:["affaires","centre","bureau","tour","quartier"]},
+{mot:"Ville mondiale",indice:"Grande ville connue et influente dans le monde.",interdits:["monde","ville","globale"]},
 
-{mot:"Technopôle",indice:"Zone regroupant entreprises innovantes et recherche.",interdits:["innovation","recherche","science","technologie","entreprise"]},
+{mot:"Transport",indice:"Permet de déplacer des personnes ou des objets.",interdits:["voiture","train","déplacement"]},
 
-{mot:"Flux",indice:"Circulation de personnes, marchandises ou informations.",interdits:["circulation","échange","transport","mouvement","mondialisation"]},
+{mot:"Commerce",indice:"Activité qui consiste à vendre et acheter.",interdits:["vendre","acheter","magasin"]},
 
-{mot:"Littoralisation",indice:"Concentration des activités et populations près des côtes.",interdits:["côte","mer","population","activité","littoral"]},
+{mot:"Industrie",indice:"Lieu où l’on fabrique des produits.",interdits:["usine","fabriquer","production"]},
 
-{mot:"Port",indice:"Lieu où arrivent et partent les navires commerciaux.",interdits:["bateau","navire","mer","transport","marchandise"]},
+{mot:"Banlieue",indice:"Zone autour d’une grande ville.",interdits:["ville","quartier","périphérie"]},
 
-{mot:"Porte-conteneurs",indice:"Grand navire transportant des conteneurs.",interdits:["bateau","marchandise","transport","conteneur","port"]},
+{mot:"Continent",indice:"Très grande partie de la Terre.",interdits:["terre","pays","océan"]},
 
-{mot:"IDE",indice:"Investissement d'une entreprise dans un autre pays.",interdits:["investissement","entreprise","argent","économie","capital"]},
+{mot:"Océan",indice:"Très grande étendue d’eau salée.",interdits:["mer","eau","bateau"]},
 
-{mot:"Triade",indice:"Trois grands pôles dominants de l'économie mondiale.",interdits:["amérique","europe","asie","puissance","économie"]},
+{mot:"Climat",indice:"Le temps qu’il fait dans une région sur une longue période.",interdits:["météo","température","pluie"]},
 
-{mot:"Gentrification",indice:"Transformation d'un quartier populaire attirant des populations plus riches.",interdits:["quartier","riche","loyer","rénovation","population"]},
+{mot:"Population",indice:"Nombre de personnes vivant dans un endroit.",interdits:["habitant","personne","ville"]},
 
-{mot:"Étalement urbain",indice:"Extension de la ville vers les périphéries.",interdits:["ville","extension","périphérie","urbanisation","territoire"]},
+{mot:"Pays",indice:"Territoire avec un gouvernement.",interdits:["nation","état","frontière"]},
 
-{mot:"Fonctions de commandement",indice:"Activités qui dirigent l'économie ou la politique.",interdits:["décision","pouvoir","économie","politique","direction"]},
+{mot:"Carte",indice:"Représentation d’un territoire sur papier.",interdits:["plan","géographie","dessin"]},
 
-{mot:"Archipel mégalopolitain mondial",indice:"Réseau de grandes villes connectées dans la mondialisation.",interdits:["ville","réseau","mondialisation","métropole","connexion"]},
+{mot:"Capitale",indice:"Ville où se trouve le gouvernement d’un pays.",interdits:["ville","pays","président"]},
 
-{mot:"Désindustrialisation",indice:"Baisse ou disparition des activités industrielles.",interdits:["usine","industrie","fermeture","emploi","production"]},
-
-{mot:"Marketing territorial",indice:"Stratégie pour améliorer l'image d'un territoire.",interdits:["ville","image","promotion","territoire","attractivité"]},
-
-{mot:"Action Cœur de Ville",indice:"Programme visant à revitaliser les centres de villes moyennes.",interdits:["plan","centre","programme","état","ville"]},
-
-{mot:"Division internationale du travail",indice:"Répartition mondiale des productions entre pays.",interdits:["pays","production","économie","mondialisation","travail"]},
-
-{mot:"Façade maritime",indice:"Zone côtière concentrant ports et activités économiques.",interdits:["mer","port","littoral","commerce","côte"]},
-
-{mot:"Hub",indice:"Lieu qui concentre et redistribue les flux.",interdits:["flux","transport","connexion","réseau","échange"]}
+{mot:"Frontière",indice:"Ligne qui sépare deux pays.",interdits:["limite","pays","séparation"]}
 
 ];
 
-let equipe = 1;
-let compteur = 0;
+let compteur=0;
+let equipe=1;
 
 function afficherMot(){
 
 if(mots.length===0){
-alert("Plus de mots disponibles !");
+alert("Plus de mots !");
 location.reload();
 return;
 }
 
-let index = Math.floor(Math.random()*mots.length);
-let carte = mots[index];
+let index=Math.floor(Math.random()*mots.length);
+let carte=mots[index];
 
 mots.splice(index,1);
 
-document.getElementById("mot").textContent = carte.mot;
-document.getElementById("indice").textContent = "💡 Indice : " + carte.indice;
+document.getElementById("mot").textContent=carte.mot;
 
-let liste = document.getElementById("interdits");
+document.getElementById("indice").textContent="💡 Indice : "+carte.indice;
+
+let liste=document.getElementById("interdits");
 liste.innerHTML="";
 
 carte.interdits.forEach(m=>{
@@ -173,44 +138,38 @@ li.textContent="❌ "+m;
 liste.appendChild(li);
 });
 
-document.getElementById("compteur").textContent =
-"Mot "+(compteur+1)+" / 5";
+document.getElementById("compteur").textContent="Mot "+(compteur+1)+" / 5";
 
 }
 
-function motSuivant(){
+function suivant(){
 
+if(compteur<5){
+
+afficherMot();
 compteur++;
 
-if(compteur>=5){
+}
+else{
 
 if(equipe===1){
 
-alert("Tour de l'équipe 2 !");
+alert("Fin de l'équipe 1 ! Au tour de l'équipe 2 !");
 equipe=2;
 compteur=0;
+document.getElementById("phase").textContent="Équipe 2";
 
-document.getElementById("phase").textContent =
-"Tour de l'équipe 2";
-
-afficherMot();
-
-}else{
+}
+else{
 
 alert("Partie terminée !");
 location.reload();
 
 }
 
-}else{
-
-afficherMot();
-
 }
 
 }
-
-afficherMot();
 
 </script>
 
